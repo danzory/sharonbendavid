@@ -505,6 +505,19 @@
                 <!-- NUTRITION TAB -->
                 <div id="nutritionContent" class="hidden">
                     <div class="space-y-6">
+
+                        <!-- Sub-Tabs Switcher: Daily Menu vs Food Exchange Database -->
+                        <div class="grid grid-cols-2 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm gap-1.5">
+                            <button type="button" id="subTabMenuBtn" class="min-h-[44px] py-2.5 px-3 text-sm font-black rounded-xl bg-indigo-600 text-white shadow-sm transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="utensils" class="w-4 h-4"></i> תפריט יומי
+                            </button>
+                            <button type="button" id="subTabFoodDbBtn" class="min-h-[44px] py-2.5 px-3 text-sm font-bold rounded-xl text-slate-600 hover:bg-slate-50 transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="arrow-left-right" class="w-4 h-4"></i> מאגר תחליפי מזון
+                            </button>
+                        </div>
+
+                        <!-- SUB-TAB 1: DAILY NUTRITION MENU -->
+                        <div id="nutritionMenuPane" class="space-y-6">
                         <div class="bg-[#0f172a] rounded-3xl shadow-xl overflow-hidden font-sans text-slate-200">
                             <div class="p-4 sm:p-6">
                                 <!-- Toggle -->
@@ -658,6 +671,83 @@
                                 </div>
                             </div>
                         </div>
+                        </div><!-- End nutritionMenuPane -->
+
+                        <!-- SUB-TAB 2: FOOD EXCHANGE DATABASE & SWAP CALCULATOR -->
+                        <div id="foodDbPane" class="hidden space-y-5">
+
+                            <!-- Smart Swap Calculator -->
+                            <div class="bg-[#0f172a] rounded-3xl p-4 sm:p-6 text-slate-200 shadow-xl border border-slate-800">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="bg-indigo-500/20 border border-indigo-400/30 p-2.5 rounded-2xl">
+                                        <i data-lucide="calculator" class="w-5 h-5 text-indigo-300"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-black text-white">מחשבון החלפה מהיר</h3>
+                                        <p class="text-xs text-slate-400">בחר מה בתפריט ומה בא לך במקום – וקבל את הכמות המדויקת</p>
+                                    </div>
+                                </div>
+
+                                <!-- Category selector for swap -->
+                                <div class="grid grid-cols-3 bg-[#1e293b] p-1 rounded-xl gap-1 mb-4">
+                                    <button type="button" data-swap-cat="protein" class="swap-cat-btn py-2 text-xs sm:text-sm font-black rounded-lg bg-indigo-600 text-white transition-all">חלבון</button>
+                                    <button type="button" data-swap-cat="carbs" class="swap-cat-btn py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-400 hover:text-white transition-all">פחמימה</button>
+                                    <button type="button" data-swap-cat="fat" class="swap-cat-btn py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-400 hover:text-white transition-all">שומן</button>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-400 mb-1">במקום מה שבתפריט:</label>
+                                        <select id="swapFromSelect" class="w-full min-h-[44px] bg-[#1e293b] border border-slate-700 text-white rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-400"></select>
+                                    </div>
+                                    <div>
+                                        <label id="swapAmountLabel" class="block text-xs font-bold text-slate-400 mb-1">כמות בתפריט (גרם):</label>
+                                        <input type="number" inputmode="decimal" id="swapAmountInput" value="200" min="1" step="any" class="w-full min-h-[44px] bg-[#1e293b] border border-slate-700 text-white rounded-xl px-3 py-2 text-sm font-bold tabular-nums outline-none focus:border-indigo-400">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-400 mb-1">רוצה להחליף ל:</label>
+                                        <select id="swapToSelect" class="w-full min-h-[44px] bg-[#1e293b] border border-slate-700 text-white rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-400"></select>
+                                    </div>
+                                </div>
+
+                                <!-- Swap Result Box -->
+                                <div id="swapResultBox" class="bg-gradient-to-br from-indigo-950/90 to-slate-900 border border-indigo-500/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div>
+                                        <p class="text-xs font-bold text-indigo-300 mb-0.5">הכמות המדויקת להחלפה:</p>
+                                        <p id="swapResultMain" class="text-xl sm:text-2xl font-black text-white tabular-nums">--</p>
+                                    </div>
+                                    <div id="swapResultMeta" class="text-xs text-slate-300 bg-slate-800/80 px-3 py-2 rounded-xl border border-slate-700/60 space-y-0.5"></div>
+                                </div>
+                            </div>
+
+                            <!-- General Note -->
+                            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-amber-900">
+                                <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                                <p>
+                                    <strong>שימו לב:</strong> הערכים להלן הם <strong>ל-100 גרם</strong> (אלא אם צוין אחרת ביחידה/כף), כאשר מזונות מבושלים (בשר, עוף, אורז, פסטה וכו׳) מחושבים <strong>אחרי בישול ללא תוספת שמן</strong>.
+                                </p>
+                            </div>
+
+                            <!-- Search & Category Filter -->
+                            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+                                <div class="flex flex-col sm:flex-row gap-3">
+                                    <div class="relative flex-1">
+                                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                        <input type="text" id="foodSearchInput" placeholder="חפש מאכל (למשל: פרגית, בטטה, אבוקדו...)" class="w-full min-h-[44px] bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-4 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                                    </div>
+                                    <div class="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5">
+                                        <button type="button" data-food-cat="all" class="food-cat-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition-all">הכל</button>
+                                        <button type="button" data-food-cat="protein" class="food-cat-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">חלבון</button>
+                                        <button type="button" data-food-cat="carbs" class="food-cat-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">פחמימות</button>
+                                        <button type="button" data-food-cat="fat" class="food-cat-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">שומנים</button>
+                                    </div>
+                                </div>
+
+                                <!-- Food Database List Container -->
+                                <div id="foodDbList" class="space-y-5"></div>
+                            </div>
+
+                        </div><!-- End foodDbPane -->
                     </div>
                 </div>
 
@@ -984,6 +1074,264 @@
                 });
             }
 
+            // --- Nutrition Sub-Tabs (Daily Menu vs Food Exchange DB) ---
+            const subTabMenuBtn = document.getElementById('subTabMenuBtn');
+            const subTabFoodDbBtn = document.getElementById('subTabFoodDbBtn');
+            const nutritionMenuPane = document.getElementById('nutritionMenuPane');
+            const foodDbPane = document.getElementById('foodDbPane');
+
+            function switchNutritionSubTab(target) {
+                if (!nutritionMenuPane || !foodDbPane || !subTabMenuBtn || !subTabFoodDbBtn) return;
+                if (target === 'foodDb') {
+                    nutritionMenuPane.classList.add('hidden');
+                    foodDbPane.classList.remove('hidden');
+                    subTabFoodDbBtn.className = "min-h-[44px] py-2.5 px-3 text-sm font-black rounded-xl bg-indigo-600 text-white shadow-sm transition-all flex items-center justify-center gap-2";
+                    subTabMenuBtn.className = "min-h-[44px] py-2.5 px-3 text-sm font-bold rounded-xl text-slate-600 hover:bg-slate-50 transition-all flex items-center justify-center gap-2";
+                } else {
+                    foodDbPane.classList.add('hidden');
+                    nutritionMenuPane.classList.remove('hidden');
+                    subTabMenuBtn.className = "min-h-[44px] py-2.5 px-3 text-sm font-black rounded-xl bg-indigo-600 text-white shadow-sm transition-all flex items-center justify-center gap-2";
+                    subTabFoodDbBtn.className = "min-h-[44px] py-2.5 px-3 text-sm font-bold rounded-xl text-slate-600 hover:bg-slate-50 transition-all flex items-center justify-center gap-2";
+                }
+                safeCreateIcons();
+            }
+
+            if (subTabMenuBtn && subTabFoodDbBtn) {
+                subTabMenuBtn.addEventListener('click', () => switchNutritionSubTab('menu'));
+                subTabFoodDbBtn.addEventListener('click', () => switchNutritionSubTab('foodDb'));
+            }
+
+            // --- Food Exchange Database & Smart Swap Calculator ---
+            const foodDatabase = [
+                // חלבון
+                { id: 'chicken_breast', cat: 'protein', name: 'חזה עוף (מבושל/צלוי)', cal: '165', p: '31', c: '0', f: '3.6', baseQty: 100, unit: 'גרם', calcVal: 31, calcCal: 165 },
+                { id: 'pargit', cat: 'protein', name: 'פרגית (מבושלת/צלויה)', cal: '195', p: '25', c: '0', f: '10', baseQty: 100, unit: 'גרם', calcVal: 25, calcCal: 195 },
+                { id: 'lean_beef_5', cat: 'protein', name: 'בשר בקר טחון רזה 5% (מבושל)', cal: '170', p: '26', c: '0', f: '7', baseQty: 100, unit: 'גרם', calcVal: 26, calcCal: 170 },
+                { id: 'sinta', cat: 'protein', name: 'סינטה / פילה בקר (מבושל)', cal: '185', p: '29', c: '0', f: '7', baseQty: 100, unit: 'גרם', calcVal: 29, calcCal: 185 },
+                { id: 'entrecote', cat: 'protein', name: 'אנטריקוט (מבושל)', cal: '270', p: '25', c: '0', f: '19', baseQty: 100, unit: 'גרם', calcVal: 25, calcCal: 270 },
+                { id: 'salmon', cat: 'protein', name: 'סלמון (אפוי/צלוי)', cal: '206', p: '22', c: '0', f: '12', baseQty: 100, unit: 'גרם', calcVal: 22, calcCal: 206 },
+                { id: 'white_fish', cat: 'protein', name: 'אמנון / מושט / דניס (אפוי)', cal: '128', p: '26', c: '0', f: '2.7', baseQty: 100, unit: 'גרם', calcVal: 26, calcCal: 128 },
+                { id: 'tuna', cat: 'protein', name: 'טונה במים (מסוננת)', cal: '116', p: '26', c: '0', f: '1', baseQty: 100, unit: 'גרם', calcVal: 26, calcCal: 116 },
+                { id: 'whole_egg', cat: 'protein', name: 'ביצה שלמה (מידה L, יחידה ~55 גרם)', cal: '78', p: '6.5', c: '0.5', f: '5.5', baseQty: 1, unit: 'יחידות', calcVal: 6.5, calcCal: 78 },
+                { id: 'egg_white', cat: 'protein', name: 'חלבון ביצה (יחידה L / 100 גרם)', cal: '17 / 52', p: '3.6 / 11', c: '0 / 0.7', f: '0 / 0.2', baseQty: 1, unit: 'יחידות L', calcVal: 3.6, calcCal: 17 },
+                { id: 'cottage_5', cat: 'protein', name: "קוטג' 5%", cal: '95', p: '11', c: '1.5', f: '5', baseQty: 100, unit: 'גרם', calcVal: 11, calcCal: 95 },
+                { id: 'cottage_9', cat: 'protein', name: "קוטג' 9%", cal: '125', p: '10.5', c: '1.5', f: '9', baseQty: 100, unit: 'גרם', calcVal: 10.5, calcCal: 125 },
+                { id: 'white_cheese_5', cat: 'protein', name: 'גבינה לבנה 5%', cal: '98', p: '9', c: '3.5', f: '5', baseQty: 100, unit: 'גרם', calcVal: 9, calcCal: 98 },
+                { id: 'yellow_cheese_9', cat: 'protein', name: 'גבינה צהובה 9%', cal: '205', p: '31', c: '0.5', f: '9', baseQty: 100, unit: 'גרם', calcVal: 31, calcCal: 205 },
+                { id: 'protein_yogurt', cat: 'protein', name: 'יוגורט חלבון (גביע 200 גרם, 0%–2%)', cal: '120–145', p: '20', c: '8–10', f: '0–4', baseQty: 1, unit: 'גביעים', calcVal: 20, calcCal: 132 },
+                { id: 'tofu', cat: 'protein', name: 'טופו (טבעי, לפני בישול)', cal: '144', p: '15.5', c: '2.8', f: '8.7', baseQty: 100, unit: 'גרם', calcVal: 15.5, calcCal: 144 },
+                { id: 'whey_protein', cat: 'protein', name: 'אבקת חלבון מי גבינה (סקופ 30 גרם)', cal: '120', p: '24', c: '2', f: '1.5', baseQty: 1, unit: 'סקופים', calcVal: 24, calcCal: 120 },
+
+                // פחמימות
+                { id: 'rice', cat: 'carbs', name: 'אורז לבן / בסמטי (מבושל)', cal: '130', p: '2.7', c: '28', f: '0.3', baseQty: 100, unit: 'גרם', calcVal: 28, calcCal: 130 },
+                { id: 'pasta', cat: 'carbs', name: 'פסטה (מבושלת)', cal: '158', p: '5.8', c: '31', f: '0.9', baseQty: 100, unit: 'גרם', calcVal: 31, calcCal: 158 },
+                { id: 'couscous', cat: 'carbs', name: 'קוסקוס (מבושל)', cal: '112', p: '3.8', c: '23', f: '0.2', baseQty: 100, unit: 'גרם', calcVal: 23, calcCal: 112 },
+                { id: 'potato', cat: 'carbs', name: 'תפוח אדמה (אפוי/מבושל)', cal: '87', p: '2', c: '20', f: '0.1', baseQty: 100, unit: 'גרם', calcVal: 20, calcCal: 87 },
+                { id: 'sweet_potato', cat: 'carbs', name: 'בטטה (אפויה/מבושלת)', cal: '90', p: '2', c: '21', f: '0.1', baseQty: 100, unit: 'גרם', calcVal: 21, calcCal: 90 },
+                { id: 'oats', cat: 'carbs', name: 'שיבולת שועל (יבשה, לפני בישול)', cal: '375', p: '13', c: '66', f: '6.5', baseQty: 100, unit: 'גרם', calcVal: 66, calcCal: 375 },
+                { id: 'quinoa', cat: 'carbs', name: 'קינואה (מבושלת)', cal: '120', p: '4.4', c: '21', f: '1.9', baseQty: 100, unit: 'גרם', calcVal: 21, calcCal: 120 },
+                { id: 'legumes', cat: 'carbs', name: 'עדשים / גרגירי חומוס (מבושלים)', cal: '120–160', p: '8–9', c: '20–27', f: '0.5–2.5', baseQty: 100, unit: 'גרם', calcVal: 23.5, calcCal: 140 },
+                { id: 'sourdough', cat: 'carbs', name: 'לחם מחמצת / כוסמין (פרוסה ~35 גרם)', cal: '85–95', p: '3.5', c: '17', f: '0.8', baseQty: 1, unit: 'פרוסות', calcVal: 17, calcCal: 90 },
+                { id: 'pita', cat: 'carbs', name: 'פיתה רגילה (יחידה ~85 גרם)', cal: '235', p: '8', c: '47', f: '1', baseQty: 1, unit: 'יחידות', calcVal: 47, calcCal: 235 },
+                { id: 'tortilla', cat: 'carbs', name: 'טורטייה בינונית (יחידה ~40 גרם)', cal: '120', p: '3', c: '20', f: '3', baseQty: 1, unit: 'יחידות', calcVal: 20, calcCal: 120 },
+                { id: 'rice_cakes', cat: 'carbs', name: 'פריכיות אורז (יחידה ~9 גרם)', cal: '35', p: '0.7', c: '7.5', f: '0.3', baseQty: 1, unit: 'יחידות', calcVal: 7.5, calcCal: 35 },
+                { id: 'banana', cat: 'carbs', name: 'בננה (בינונית, ~100 גרם ללא קליפה)', cal: '89', p: '1.1', c: '23', f: '0.3', baseQty: 1, unit: 'יחידות', calcVal: 23, calcCal: 89 },
+                { id: 'apple_pear', cat: 'carbs', name: 'תפוח עץ / אגס (בינוני, ~150 גרם)', cal: '80', p: '0.4', c: '21', f: '0.2', baseQty: 1, unit: 'יחידות', calcVal: 21, calcCal: 80 },
+                { id: 'medjool_date', cat: 'carbs', name: "תמר מג'הול (יחידה ~20 גרם)", cal: '55', p: '0.4', c: '15', f: '0', baseQty: 1, unit: 'יחידות', calcVal: 15, calcCal: 55 },
+                { id: 'berries', cat: 'carbs', name: 'פירות יער (קפואים/טריים)', cal: '50', p: '1', c: '12', f: '0.3', baseQty: 100, unit: 'גרם', calcVal: 12, calcCal: 50 },
+
+                // שומנים
+                { id: 'olive_oil', cat: 'fat', name: 'שמן זית (כף 10 גרם / 100 גרם)', cal: '90 / 884', p: '0', c: '0', f: '10 / 100', baseQty: 100, unit: 'גרם', calcVal: 100, calcCal: 884 },
+                { id: 'tahini', cat: 'fat', name: 'טחינה גולמית (כף 15 גרם / 100 גרם)', cal: '100 / 660', p: '3.5 / 24', c: '2 / 14', f: '9 / 59', baseQty: 100, unit: 'גרם', calcVal: 59, calcCal: 660 },
+                { id: 'peanut_butter', cat: 'fat', name: 'חמאת בוטנים טבעית (כף 15 גרם / 100 גרם)', cal: '95 / 620', p: '4 / 26', c: '2.5 / 16', f: '7.5 / 50', baseQty: 100, unit: 'גרם', calcVal: 50, calcCal: 620 },
+                { id: 'avocado', cat: 'fat', name: 'אבוקדו (100 גרם)', cal: '160', p: '2', c: '8.5', f: '15', baseQty: 100, unit: 'גרם', calcVal: 15, calcCal: 160 },
+                { id: 'nuts', cat: 'fat', name: 'שקדים / אגוזי מלך / קשיו (100 גרם)', cal: '580–650', p: '15–21', c: '14–22', f: '45–65', baseQty: 100, unit: 'גרם', calcVal: 55, calcCal: 615 },
+                { id: 'olives', cat: 'fat', name: 'זיתים (100 גרם, מגולענים)', cal: '145', p: '1', c: '4', f: '15', baseQty: 100, unit: 'גרם', calcVal: 15, calcCal: 145 },
+                { id: 'butter', cat: 'fat', name: 'חמאה (10 גרם / 100 גרם)', cal: '72 / 717', p: '0 / 0.8', c: '0', f: '8 / 81', baseQty: 100, unit: 'גרם', calcVal: 81, calcCal: 717 },
+                { id: 'dark_chocolate', cat: 'fat', name: 'שוקולד מריר 70%–85% (קובייה ~10 גרם)', cal: '58', p: '0.8', c: '3.5', f: '4.5', baseQty: 1, unit: 'קוביות', calcVal: 4.5, calcCal: 58 }
+            ];
+
+            const foodCategoryMeta = {
+                protein: { title: 'חלבון (בשר, עוף, דגים, ביצים ומוצרי חלב)', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', macroName: 'חלבון', defaultQty: 200 },
+                carbs: { title: 'פחמימות (דגנים, לחמים, קטניות ופירות)', badge: 'bg-orange-50 text-orange-700 border-orange-200', macroName: 'פחמימה', defaultQty: 250 },
+                fat: { title: 'שומנים (שמנים, אגוזים, ממרחים ואבוקדו)', badge: 'bg-amber-50 text-amber-700 border-amber-200', macroName: 'שומן', defaultQty: 15 }
+            };
+
+            let activeSwapCat = 'protein';
+            let activeFoodFilter = 'all';
+
+            const swapFromSelect = document.getElementById('swapFromSelect');
+            const swapToSelect = document.getElementById('swapToSelect');
+            const swapAmountInput = document.getElementById('swapAmountInput');
+            const swapAmountLabel = document.getElementById('swapAmountLabel');
+            const swapResultMain = document.getElementById('swapResultMain');
+            const swapResultMeta = document.getElementById('swapResultMeta');
+
+            function populateSwapSelectors(cat) {
+                if (!swapFromSelect || !swapToSelect) return;
+                const items = foodDatabase.filter(f => f.cat === cat);
+                swapFromSelect.innerHTML = '';
+                swapToSelect.innerHTML = '';
+                items.forEach((item, idx) => {
+                    const opt1 = document.createElement('option');
+                    opt1.value = item.id;
+                    opt1.textContent = item.name;
+                    swapFromSelect.appendChild(opt1);
+
+                    const opt2 = document.createElement('option');
+                    opt2.value = item.id;
+                    opt2.textContent = item.name;
+                    if (idx === 1) opt2.selected = true;
+                    swapToSelect.appendChild(opt2);
+                });
+
+                const firstItem = items[0];
+                if (firstItem && swapAmountInput) {
+                    swapAmountInput.value = firstItem.baseQty === 1 ? 2 : foodCategoryMeta[cat].defaultQty;
+                }
+                calculateSwap();
+            }
+
+            function calculateSwap() {
+                if (!swapFromSelect || !swapToSelect || !swapAmountInput || !swapResultMain || !swapResultMeta) return;
+                const fromItem = foodDatabase.find(f => f.id === swapFromSelect.value);
+                const toItem = foodDatabase.find(f => f.id === swapToSelect.value);
+                const qty = parseFloat(swapAmountInput.value);
+
+                if (fromItem && swapAmountLabel) {
+                    swapAmountLabel.textContent = `כמות בתפריט (${fromItem.unit}):`;
+                }
+
+                if (!fromItem || !toItem || !qty || qty <= 0) {
+                    swapResultMain.textContent = '--';
+                    swapResultMeta.innerHTML = '<p>הזן כמות תקינה לחישוב ההחלפה</p>';
+                    return;
+                }
+
+                const targetMacro = (qty / fromItem.baseQty) * fromItem.calcVal;
+                const eqQty = (targetMacro / toItem.calcVal) * toItem.baseQty;
+                const formattedQty = toItem.baseQty === 1 ? eqQty.toFixed(1).replace(/\.0$/, '') : Math.round(eqQty);
+
+                const fromCals = Math.round((qty / fromItem.baseQty) * fromItem.calcCal);
+                const toCals = Math.round((eqQty / toItem.baseQty) * toItem.calcCal);
+                const calDiff = toCals - fromCals;
+                const diffStr = calDiff === 0 ? 'זהה בקלוריות' : (calDiff > 0 ? `+${calDiff} קל׳ יותר` : `${calDiff} קל׳ פחות`);
+                const macroLabel = foodCategoryMeta[fromItem.cat].macroName;
+
+                swapResultMain.textContent = `${formattedQty} ${toItem.unit} ${toItem.name.split('(')[0].trim()}`;
+                swapResultMeta.innerHTML = `
+                    <p><strong class="text-white">${macroLabel} שווה ערך:</strong> ~${targetMacro.toFixed(1)} גרם</p>
+                    <p><strong class="text-white">קלוריות:</strong> ~${toCals} קל׳ <span class="text-indigo-300">(${diffStr})</span></p>
+                `;
+            }
+
+            document.querySelectorAll('.swap-cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeSwapCat = btn.getAttribute('data-swap-cat');
+                    document.querySelectorAll('.swap-cat-btn').forEach(b => {
+                        b.className = "swap-cat-btn py-2 text-xs sm:text-sm font-bold rounded-lg text-slate-400 hover:text-white transition-all";
+                    });
+                    btn.className = "swap-cat-btn py-2 text-xs sm:text-sm font-black rounded-lg bg-indigo-600 text-white transition-all";
+                    populateSwapSelectors(activeSwapCat);
+                });
+            });
+
+            if (swapFromSelect) {
+                swapFromSelect.addEventListener('change', () => {
+                    const fromItem = foodDatabase.find(f => f.id === swapFromSelect.value);
+                    if (fromItem && swapAmountInput) {
+                        swapAmountInput.value = fromItem.baseQty === 1 ? 2 : foodCategoryMeta[fromItem.cat].defaultQty;
+                    }
+                    calculateSwap();
+                });
+            }
+            if (swapToSelect) swapToSelect.addEventListener('change', calculateSwap);
+            if (swapAmountInput) swapAmountInput.addEventListener('input', calculateSwap);
+
+            // --- Render Food Database List ---
+            function renderFoodDatabase() {
+                const container = document.getElementById('foodDbList');
+                const searchInput = document.getElementById('foodSearchInput');
+                if (!container) return;
+
+                const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+                container.innerHTML = '';
+
+                const categoriesToRender = activeFoodFilter === 'all' ? ['protein', 'carbs', 'fat'] : [activeFoodFilter];
+                let totalRendered = 0;
+
+                categoriesToRender.forEach(cat => {
+                    const items = foodDatabase.filter(item =>
+                        item.cat === cat && (!query || item.name.toLowerCase().includes(query))
+                    );
+                    if (items.length === 0) return;
+                    totalRendered += items.length;
+
+                    const meta = foodCategoryMeta[cat];
+                    const section = document.createElement('div');
+                    section.className = 'space-y-2.5';
+
+                    const rowsHtml = items.map(item => `
+                        <div class="bg-slate-50/90 hover:bg-indigo-50/40 border border-slate-200/80 rounded-2xl p-3.5 transition-colors">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <h5 class="font-bold text-slate-900 text-sm sm:text-base">${item.name}</h5>
+                                <div class="grid grid-cols-4 gap-1.5 sm:gap-2 text-center shrink-0">
+                                    <div class="bg-white border border-slate-200 rounded-xl px-2 py-1.5 min-w-[62px]">
+                                        <div class="text-[10px] font-bold text-slate-400">קלוריות</div>
+                                        <div class="text-xs font-black text-blue-600 tabular-nums" dir="ltr">${item.cal}</div>
+                                    </div>
+                                    <div class="bg-white border border-slate-200 rounded-xl px-2 py-1.5 min-w-[56px]">
+                                        <div class="text-[10px] font-bold text-slate-400">חלבון</div>
+                                        <div class="text-xs font-black text-slate-800 tabular-nums" dir="ltr">${item.p}</div>
+                                    </div>
+                                    <div class="bg-white border border-slate-200 rounded-xl px-2 py-1.5 min-w-[56px]">
+                                        <div class="text-[10px] font-bold text-slate-400">פחמימה</div>
+                                        <div class="text-xs font-black text-orange-600 tabular-nums" dir="ltr">${item.c}</div>
+                                    </div>
+                                    <div class="bg-white border border-slate-200 rounded-xl px-2 py-1.5 min-w-[56px]">
+                                        <div class="text-[10px] font-bold text-slate-400">שומן</div>
+                                        <div class="text-xs font-black text-amber-600 tabular-nums" dir="ltr">${item.f}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    section.innerHTML = `
+                        <div class="flex items-center justify-between pt-1">
+                            <h4 class="text-sm font-black text-slate-800">${meta.title}</h4>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg border ${meta.badge}">${items.length} מאכלים</span>
+                        </div>
+                        <div class="space-y-2">${rowsHtml}</div>
+                    `;
+                    container.appendChild(section);
+                });
+
+                if (totalRendered === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                            <p class="text-sm font-bold text-slate-500">לא נמצאו מאכלים תואמים לחיפוש</p>
+                        </div>
+                    `;
+                }
+            }
+
+            document.querySelectorAll('.food-cat-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFoodFilter = btn.getAttribute('data-food-cat');
+                    document.querySelectorAll('.food-cat-btn').forEach(b => {
+                        b.className = "food-cat-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all";
+                    });
+                    btn.className = "food-cat-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition-all";
+                    renderFoodDatabase();
+                });
+            });
+
+            const foodSearchInput = document.getElementById('foodSearchInput');
+            if (foodSearchInput) {
+                foodSearchInput.addEventListener('input', renderFoodDatabase);
+            }
+
             // --- Date & Summary Helpers ---
             function formatDateHeb(dateStr) {
                 if (!dateStr) return '';
@@ -1179,6 +1527,8 @@
             // Initial UI Render
             renderWorkout('A');
             renderWeights();
+            populateSwapSelectors('protein');
+            renderFoodDatabase();
         }
 
         if (document.readyState === 'loading') {
