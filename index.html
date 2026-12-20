@@ -684,7 +684,7 @@
                                     </div>
                                     <div>
                                         <h3 class="text-lg font-black text-white">מחשבון החלפה מהיר</h3>
-                                        <p class="text-xs text-slate-400">בחר מה בתפריט ומה בא לך במקום – וקבל את הכמות המדויקת</p>
+                                        <p class="text-xs text-slate-400">בחר מאכל מקורי, כמות בגרמים ומאכל חלופי – וקבל המרה מדויקת לפי קלוריות</p>
                                     </div>
                                 </div>
 
@@ -1160,6 +1160,34 @@
             let activeSwapCat = 'protein';
             let activeFoodFilter = 'all';
 
+            // ערכי קלוריות ל-100 גרם עבור מאכלים שבמאגר מוגדרים לפי יחידה/כף/סקופ
+            const unitFoodCaloriesPer100g = {
+                whole_egg: 142,       // 78 קל׳ ליחידה (~55 גרם)
+                egg_white: 52,        // 52 קל׳ ל-100 גרם
+                protein_yogurt: 66,   // ~132 קל׳ לגביע 200 גרם
+                whey_protein: 400,    // 120 קל׳ לסקופ 30 גרם
+                sourdough: 257,       // ~90 קל׳ לפרוסה ~35 גרם
+                pita: 276,            // 235 קל׳ ליחידה ~85 גרם
+                tortilla: 300,        // 120 קל׳ ליחידה ~40 גרם
+                rice_cakes: 389,      // 35 קל׳ ליחידה ~9 גרם
+                banana: 89,           // 89 קל׳ ל-100 גרם
+                apple_pear: 53,       // 80 קל׳ ליחידה ~150 גרם
+                medjool_date: 275,    // 55 קל׳ ליחידה ~20 גרם
+                dark_chocolate: 580   // 58 קל׳ לקובייה ~10 גרם
+            };
+
+            function getCaloriesPer100g(item) {
+                if (!item) return null;
+                if (Object.prototype.hasOwnProperty.call(unitFoodCaloriesPer100g, item.id)) {
+                    const mappedCal = Number(unitFoodCaloriesPer100g[item.id]);
+                    return Number.isFinite(mappedCal) && mappedCal > 0 ? mappedCal : null;
+                }
+                if (item.baseQty === 100 && typeof item.calcCal === 'number' && Number.isFinite(item.calcCal) && item.calcCal > 0) {
+                    return item.calcCal;
+                }
+                return null;
+            }
+
             const swapFromSelect = document.getElementById('swapFromSelect');
             const swapToSelect = document.getElementById('swapToSelect');
             const swapAmountInput = document.getElementById('swapAmountInput');
@@ -1185,9 +1213,8 @@
                     swapToSelect.appendChild(opt2);
                 });
 
-                const firstItem = items[0];
-                if (firstItem && swapAmountInput) {
-                    swapAmountInput.value = firstItem.baseQty === 1 ? 2 : foodCategoryMeta[cat].defaultQty;
+                if (swapAmountInput && foodCategoryMeta[cat]) {
+                    swapAmountInput.value = foodCategoryMeta[cat].defaultQty;
                 }
                 calculateSwap();
             }
@@ -1196,32 +1223,39 @@
                 if (!swapFromSelect || !swapToSelect || !swapAmountInput || !swapResultMain || !swapResultMeta) return;
                 const fromItem = foodDatabase.find(f => f.id === swapFromSelect.value);
                 const toItem = foodDatabase.find(f => f.id === swapToSelect.value);
-                const qty = parseFloat(swapAmountInput.value);
+                const originalGrams = parseFloat(swapAmountInput.value);
 
-                if (fromItem && swapAmountLabel) {
-                    swapAmountLabel.textContent = `כמות בתפריט (${fromItem.unit}):`;
+                if (swapAmountLabel) {
+                    swapAmountLabel.textContent = 'כמות בתפריט (גרם):';
                 }
 
-                if (!fromItem || !toItem || !qty || qty <= 0) {
+                if (!fromItem || !toItem || !Number.isFinite(originalGrams) || originalGrams <= 0) {
                     swapResultMain.textContent = '--';
-                    swapResultMeta.innerHTML = '<p>הזן כמות תקינה לחישוב ההחלפה</p>';
+                    swapResultMeta.innerHTML = '<p>הזן כמות תקינה בגרמים לחישוב ההמרה</p>';
                     return;
                 }
 
-                const targetMacro = (qty / fromItem.baseQty) * fromItem.calcVal;
-                const eqQty = (targetMacro / toItem.calcVal) * toItem.baseQty;
-                const formattedQty = toItem.baseQty === 1 ? eqQty.toFixed(1).replace(/\.0$/, '') : Math.round(eqQty);
+                const fromCalPer100g = getCaloriesPer100g(fromItem);
+                const toCalPer100g = getCaloriesPer100g(toItem);
 
-                const fromCals = Math.round((qty / fromItem.baseQty) * fromItem.calcCal);
-                const toCals = Math.round((eqQty / toItem.baseQty) * toItem.calcCal);
-                const calDiff = toCals - fromCals;
-                const diffStr = calDiff === 0 ? 'זהה בקלוריות' : (calDiff > 0 ? `+${calDiff} קל׳ יותר` : `${calDiff} קל׳ פחות`);
-                const macroLabel = foodCategoryMeta[fromItem.cat].macroName;
+                if (fromCalPer100g === null || toCalPer100g === null) {
+                    swapResultMain.textContent = 'לא ניתן לחשב המרה';
+                    swapResultMeta.innerHTML = '<p class="text-amber-300 font-bold">חסר ערך קלוריות ל-100 גרם עבור אחד המאכלים שנבחרו, לכן לא ניתן לבצע המרה.</p>';
+                    return;
+                }
 
-                swapResultMain.textContent = `${formattedQty} ${toItem.unit} ${toItem.name.split('(')[0].trim()}`;
+                // הנוסחה: גרם חלופי = גרם מקורי × (קלוריות ל-100 גרם מקורי ÷ קלוריות ל-100 גרם חלופי)
+                const totalCalories = Math.round((originalGrams * fromCalPer100g) / 100);
+                const replacementGrams = Math.round(originalGrams * (fromCalPer100g / toCalPer100g));
+
+                const fromName = fromItem.name.split('(')[0].trim();
+                const toName = toItem.name.split('(')[0].trim();
+
+                swapResultMain.textContent = `${replacementGrams} גרם ${toName}`;
                 swapResultMeta.innerHTML = `
-                    <p><strong class="text-white">${macroLabel} שווה ערך:</strong> ~${targetMacro.toFixed(1)} גרם</p>
-                    <p><strong class="text-white">קלוריות:</strong> ~${toCals} קל׳ <span class="text-indigo-300">(${diffStr})</span></p>
+                    <p><strong class="text-white">מאכל מקורי:</strong> ${originalGrams} גרם ${fromName}</p>
+                    <p><strong class="text-white">סך קלוריות:</strong> ${totalCalories} קלוריות</p>
+                    <p><strong class="text-white">מאכל חלופי:</strong> ${replacementGrams} גרם ${toName} (${totalCalories} קלוריות)</p>
                 `;
             }
 
@@ -1237,13 +1271,7 @@
             });
 
             if (swapFromSelect) {
-                swapFromSelect.addEventListener('change', () => {
-                    const fromItem = foodDatabase.find(f => f.id === swapFromSelect.value);
-                    if (fromItem && swapAmountInput) {
-                        swapAmountInput.value = fromItem.baseQty === 1 ? 2 : foodCategoryMeta[fromItem.cat].defaultQty;
-                    }
-                    calculateSwap();
-                });
+                swapFromSelect.addEventListener('change', calculateSwap);
             }
             if (swapToSelect) swapToSelect.addEventListener('change', calculateSwap);
             if (swapAmountInput) swapAmountInput.addEventListener('input', calculateSwap);
